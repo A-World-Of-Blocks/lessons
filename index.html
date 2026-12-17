@@ -1311,19 +1311,8 @@
                 const b = $$("#stage .choice[data-a]")[e.key - 1];
                 if (b && !b.disabled) b.click();
             });
-            function boot(d) {
-                Object.assign(S, d?.S || {});
-                home();
-                if (d?.cur) {
-                    open_(d.cur.i);
-                    cur = d.cur;
-                    show_();
-                }
-            }
 
-const show_=()=>cur.queue.length?show():close_();
-window.claude?.hot?.snapshot(()=>({S,cur}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+            home();
         </script>
-        
     </body>
 </html>
