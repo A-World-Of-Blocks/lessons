@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Lessons - A World of Blocks</title>
+        <meta
+            name="description"
+            content="A game-style course on making a Roblox game with a better chance of going viral, from A World of Blocks. Players follow a seven-lesson path of quizzes and hands-on challenges, earn XP and combos, hear sounds and see confetti, guided by a block mascot."
+        />
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
+        <style>
+            :root {
+                --ink: #263149;
+                --soft: #66728c;
+                --line: #e3e8f2;
+                --blue: #2f7cf6;
+                --blue-d: #1d5cc4;
+                --green: #3cc45a;
+                --green-d: #279a41;
+                --red: #ff5663;
+                --red-d: #d23a46;
+                --gold: #ffc62e;
+                --gold-d: #d99a00;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: #fff;
+                color: var(--ink);
+                font:
+                    600 17px/1.5 Nunito,
+                    ui-rounded,
+                    system-ui,
+                    sans-serif;
+            }
+            h1,
+            h2,
+            h3 {
+                font-weight: 900;
+                line-height: 1.15;
+                margin: 0 0 10px;
+            }
+            a {
+                color: var(--blue-d);
+            }
+            button {
+                font:
+                    800 16px Nunito,
+                    ui-rounded,
+                    system-ui,
+                    sans-serif;
+                color: var(--ink);
+                cursor: pointer;
+            }
+            :focus-visible {
+                outline: 4px solid var(--blue);
+                outline-offset: 3px;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <style>
+            .hud {
+                position: sticky;
+                top: 0;
+                z-index: 4;
+                background: #fff;
+                border-bottom: 2px solid var(--line);
+            }
+            .hud div {
+                max-width: 960px;
+                margin: auto;
+                display: flex;
+                gap: 16px;
+                align-items: center;
+                padding: 10px 16px;
+                font-weight: 900;
+            }
+            .hud b:first-child {
+                margin-right: auto;
+                font-size: 18px;
+            }
+            .hud span {
+                white-space: nowrap;
+            }
+            #mute {
+                border: 0;
+                background: none;
+                padding: 4px;
+                color: var(--soft);
+            }
+            @media (max-width: 520px) {
+                .hud b:first-child {
+                    font-size: 0;
+                }
+                .hud b:first-child::after {
+                    content: "A World of Blocks";
+                    font-size: 13px;
+                }
+                .hud div {
+                    gap: 10px;
+                    font-size: 14px;
+                }
+            }
+            .home {
+                max-width: 960px;
+                margin: auto;
+                padding: 24px 16px 60px;
+                display: grid;
+                grid-template-columns: 1fr 300px;
+                gap: 32px;
+            }
+            @media (max-width: 800px) {
+                .home {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .banner {
+                background: var(--blue);
+                color: #fff;
+                border-radius: 20px;
+                padding: 24px;
+                box-shadow: 0 6px 0 var(--blue-d);
+                display: flex;
+                gap: 16px;
+                align-items: center;
+            }
+            .banner h1 {
+                font-size: clamp(24px, 4vw, 34px);
+            }
+            .banner p {
+                margin: 0;
+            }
+            .banner svg {
+                flex: 0 0 96px;
+            }
+            @media (max-width: 480px) {
+                .banner svg {
+                    flex-basis: 64px;
+                    width: 64px;
+                }
+            }
+            #path {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 22px;
+                padding: 56px 0 10px;
+            }
+            .node {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                translate: var(--x) 0;
+                position: relative;
+                text-align: center;
+            }
+            .node button {
+                width: 84px;
+                height: 76px;
+                border-radius: 50%;
+                border: 0;
+                background: var(--line);
+                box-shadow: 0 8px 0 #c5cddd;
+                font-size: 30px;
+                margin-bottom: 12px;
+            }
+            .node button:active {
+                translate: 0 6px;
+                box-shadow: 0 2px 0 #c5cddd;
+            }
+            .node.done button {
+                background: var(--gold);
+                box-shadow: 0 8px 0 var(--gold-d);
+            }
+            .node.next button {
+                background: var(--green);
+                color: #fff;
+                box-shadow: 0 8px 0 var(--green-d);
+                animation: bob 1.3s ease-in-out infinite;
+            }
+            .node.next::before {
+                content: "Start here";
+                position: absolute;
+                top: -40px;
+                background: #fff;
+                border: 2px solid var(--line);
+                border-radius: 10px;
+                padding: 3px 12px;
+                color: var(--green-d);
+                font-weight: 900;
+                white-space: nowrap;
+            }
+            .node small {
+                font-weight: 800;
+                font-size: 15px;
+                max-width: 170px;
+            }
+            @keyframes bob {
+                50% {
+                    translate: 0 -7px;
+                }
+            }
+            aside section {
+                border: 2px solid var(--line);
+                border-radius: 18px;
+                padding: 18px;
+                margin-bottom: 18px;
+            }
+            .meter {
+                height: 16px;
+                background: var(--line);
+                border-radius: 9px;
+                overflow: hidden;
+            }
+            .meter i {
+                display: block;
+                height: 100%;
+                width: 0;
+                background: var(--gold);
+                border-radius: 9px;
+                transition: width 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+            }
+            .badges {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .badges span {
+                width: 48px;
+                height: 48px;
+                border-radius: 12px;
+                display: grid;
+                place-items: center;
+                font-size: 24px;
+                background: var(--line);
+                filter: grayscale(1);
+                opacity: 0.45;
+            }
+            .badges span.on {
+                background: #fff1c2;
+                filter: none;
+                opacity: 1;
+            }
+            .game {
+                display: block;
+                text-decoration: none;
+                color: var(--ink);
+                border: 2px solid var(--line);
+                border-bottom-width: 5px;
+                border-radius: 14px;
+                padding: 12px 14px;
+                margin: 10px 0;
+            }
+            .game:hover {
+                border-color: var(--blue);
+            }
+            .game b {
+                display: block;
+                font-size: 24px;
+                font-weight: 900;
+                color: var(--blue-d);
+            }
+            .game em {
+                display: block;
+                font-style: normal;
+                color: var(--soft);
+                font-size: 14px;
+            }
+        </style>
+        <div class="hud">
+            <div>
+                <b>A World of Blocks Lessons</b><span title="Day streak">🔥 <span id="streak">0</span></span
+                ><span title="Experience points">⚡ <span id="xp">0</span> XP</span><button id="mute"></button>
+            </div>
+        </div>
+        <main class="home" id="home">
+            <div>
+                <div class="banner">
+                    <div id="hero"></div>
+                    <div>
+                        <h1>Build a Roblox game people come back to</h1>
+                        <p>
+                            Seven quick lessons from a studio with 18M+ visits. No one can promise viral, but you can
+                            stack the odds.
+                        </p>
+                    </div>
+                </div>
+                <div id="path"></div>
+            </div>
+            <aside>
+                <section>
+                    <h3>Course progress</h3>
+                    <div class="meter"><i id="course"></i></div>
+                    <p id="ctext"></p>
+                    <div class="badges" id="badges"></div>
+                </section>
+                <section>
+                    <h3>Why learn from us</h3>
+                    <p>A World of Blocks: 18M+ total visits, 12+ games launched, 5+ years on Roblox.</p>
+                    <a
+                        class="game"
+                        target="_blank"
+                        rel="noopener"
+                        href="https://www.roblox.com/games/84665811354048/How-Well-Do-You-Know-Your-Bestie"
+                        ><b>14M+ visits</b>How Well Do You Know Your Bestie?<em
+                            >Study: the title is the pitch, and it asks for a friend.</em
+                        ></a
+                    >
+                    <a
+                        class="game"
+                        target="_blank"
+                        rel="noopener"
+                        href="https://www.roblox.com/games/139691978713085/Obsessed"
+                        ><b>3M+ visits</b>Obsessed<em>Study: an escape room where you persuade an AI friend.</em></a
+                    >
+                    <a
+                        class="game"
+                        target="_blank"
+                        rel="noopener"
+                        href="https://www.roblox.com/games/108287407455577/Join-Any-Player"
+                        ><b>1.4M+ visits</b>Join Any Player [Free]<em>Study: the name says exactly what you get.</em></a
+                    >
+                    <a
+                        class="game"
+                        target="_blank"
+                        rel="noopener"
+                        href="https://www.roblox.com/games/117218661990920/Outflair"
+                        ><b>38K+ visits</b>Outflair<em>Study: self-expression in a virtual mall.</em></a
+                    >
+                    <p style="font-size: 14px; color: var(--soft)">
+                        As listed on <a href="https://aworldofblocks.com">aworldofblocks.com</a>.
+                        Discovery facts: <a href="https://create.roblox.com/docs/discovery">Roblox docs</a> and
+                        <a
+                            href="https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox"
+                            >newsroom</a
+                        >. All information is provided with no guarantee of accuracy, and we disclaim all liability.
+                    </p>
+                    <p style="font-size: 14px">Want to talk about your game ideas? imagine@aworldofblocks.com</p>
+                </section>
+            </aside>
+        </main>
+        <style>
+            #lesson {
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                background: #fff;
+                display: flex;
+                flex-direction: column;
+            }
+            #lesson[hidden] {
+                display: none;
+            }
+            .top {
+                display: flex;
+                gap: 14px;
+                align-items: center;
+                max-width: 720px;
+                width: 100%;
+                margin: auto;
+                padding: 14px 16px;
+            }
+            .top button {
+                border: 0;
+                background: none;
+                font-size: 24px;
+                color: var(--soft);
+            }
+            .top .meter {
+                flex: 1;
+            }
+            .top .meter i {
+                background: var(--green);
+            }
+            #combo {
+                font-weight: 900;
+                color: #e8730c;
+                min-width: 64px;
+                text-align: right;
+            }
+            #scroll {
+                flex: 1;
+                overflow-y: auto;
+            }
+            #stage {
+                max-width: 640px;
+                margin: auto;
+                padding: 10px 18px 30px;
+            }
+            #stage.in {
+                animation: slide 0.3s ease-out;
+            }
+            @keyframes slide {
+                from {
+                    translate: 50px 0;
+                    opacity: 0;
+                }
+            }
+            #stage h2 {
+                font-size: clamp(22px, 4.5vw, 30px);
+            }
+            .say {
+                display: flex;
+                gap: 14px;
+                align-items: flex-start;
+                margin-bottom: 18px;
+            }
+            .say svg {
+                flex: 0 0 76px;
+            }
+            .bubble {
+                border: 2px solid var(--line);
+                border-radius: 18px;
+                padding: 12px 16px;
+                flex: 1;
+            }
+            .choice {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                width: 100%;
+                text-align: left;
+                background: #fff;
+                border: 2px solid var(--line);
+                border-bottom-width: 5px;
+                border-radius: 15px;
+                padding: 13px 16px;
+                margin: 10px 0;
+            }
+            .choice:active {
+                translate: 0 3px;
+                border-bottom-width: 2px;
+            }
+            .choice[aria-pressed="true"] {
+                background: #e6f0ff;
+                border-color: var(--blue);
+                color: var(--blue-d);
+            }
+            .choice:disabled {
+                cursor: default;
+                opacity: 0.45;
+            }
+            .chips {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .chips .choice {
+                width: auto;
+                margin: 0;
+                padding: 8px 13px;
+            }
+            input[type="text"] {
+                width: 100%;
+                font:
+                    800 17px Nunito,
+                    system-ui,
+                    sans-serif;
+                color: var(--ink);
+                border: 2px solid var(--line);
+                border-radius: 14px;
+                padding: 13px;
+                margin: 4px 0 14px;
+                background: #f6f8fc;
+            }
+            pre {
+                background: #1d2740;
+                color: #e7f0ff;
+                border-radius: 14px;
+                padding: 14px;
+                overflow: auto;
+                font-size: 12.5px;
+                max-height: 300px;
+            }
+            .big {
+                background: #eef5ff;
+                border-radius: 16px;
+                padding: 16px;
+                margin-top: 14px;
+                font-weight: 800;
+            }
+            #foot {
+                border-top: 2px solid var(--line);
+                padding: 14px 16px;
+            }
+            #foot > div {
+                max-width: 640px;
+                margin: auto;
+                display: flex;
+                gap: 14px;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            #foot.good {
+                background: #daf7df;
+                border-color: #daf7df;
+                color: #1c7a31;
+            }
+            #foot.bad {
+                background: #ffe3e5;
+                border-color: #ffe3e5;
+                color: #b3222e;
+            }
+            #msg {
+                flex: 1 1 260px;
+            }
+            #msg b {
+                font-size: 21px;
+                font-weight: 900;
+                display: block;
+            }
+            .go {
+                border: 0;
+                border-radius: 15px;
+                background: var(--green);
+                color: #fff;
+                padding: 14px 34px;
+                box-shadow: 0 5px 0 var(--green-d);
+                font-weight: 900;
+                font-size: 17px;
+                margin-left: auto;
+            }
+            .go:active {
+                translate: 0 4px;
+                box-shadow: 0 1px 0 var(--green-d);
+            }
+            .go:disabled {
+                background: var(--line);
+                box-shadow: none;
+                color: #9aa5bb;
+                cursor: default;
+            }
+            .bad .go {
+                background: var(--red);
+                box-shadow: 0 5px 0 var(--red-d);
+            }
+            .win {
+                text-align: center;
+                padding-top: 20px;
+            }
+            .win svg {
+                animation: bob 1s ease-in-out infinite;
+            }
+            .stats {
+                display: flex;
+                gap: 12px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .stats div {
+                border: 3px solid var(--gold);
+                border-radius: 16px;
+                padding: 10px 22px;
+                font-size: 14px;
+            }
+            .stats b {
+                display: block;
+                font-size: 30px;
+                font-weight: 900;
+            }
+            #thumb {
+                aspect-ratio: 16/9;
+                border-radius: 16px;
+                position: relative;
+                overflow: hidden;
+                background: var(--bg, #2f7cf6);
+            }
+            #thumb p {
+                position: absolute;
+                top: 6%;
+                left: 4%;
+                right: 4%;
+                margin: 0;
+                text-align: center;
+                font-weight: 900;
+                font-size: clamp(24px, 6vw, 48px);
+                line-height: 1.05;
+                color: #fff;
+                text-shadow:
+                    3px 3px 0 var(--ink),
+                    -2px -2px 0 var(--ink),
+                    2px -2px 0 var(--ink),
+                    -2px 2px 0 var(--ink);
+                overflow-wrap: anywhere;
+            }
+            #thumb svg {
+                position: absolute;
+                bottom: -4px;
+                width: 22%;
+                height: auto;
+            }
+            #fx {
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 20;
+            }
+            .pop {
+                animation: pop 0.35s;
+            }
+            @keyframes pop {
+                40% {
+                    scale: 1.04;
+                }
+            }
+            .shake {
+                animation: shake 0.35s;
+            }
+            @keyframes shake {
+                25% {
+                    translate: -8px 0;
+                }
+                75% {
+                    translate: 8px 0;
+                }
+            }
+        </style>
+        <div id="lesson" hidden role="dialog" aria-modal="true" aria-label="Lesson">
+            <div class="top">
+                <button id="quit" aria-label="Leave lesson">✕</button>
+                <div class="meter"><i id="bar"></i></div>
+                <span id="combo"></span>
+            </div>
+            <div id="scroll"><div id="stage"></div></div>
+            <div id="foot">
+                <div>
+                    <div id="msg" aria-live="assertive"></div>
+                    <button class="go" id="go">Continue</button>
+                </div>
+            </div>
+        </div>
+        <canvas id="fx" aria-hidden="true"></canvas>
+        <template id="code"
+            >local Players = game:GetService("Players") local DataStoreService = game:GetService("DataStoreService")
+            local store = DataStoreService:GetDataStore("DailyStreak_v1") local function onJoin(player) local today =
+            math.floor(os.time() / 86400) local ok, data = pcall(function() return store:UpdateAsync("u_" ..
+            player.UserId, function(old) old = old or { day = 0, streak = 0 } if old.day ~= today then old.streak =
+            (old.day == today - 1) and old.streak + 1 or 1 old.day = today end return old end) end) if ok and data then
+            player:SetAttribute("Streak", data.streak) else warn("Could not load streak for " .. player.Name) end end
+            Players.PlayerAdded:Connect(onJoin) for _, player in Players:GetPlayers() do task.spawn(onJoin, player)
+            end</template
+        >
+        <script>
+            const $ = (s) => document.querySelector(s),
+                $$ = (s) => [...document.querySelectorAll(s)];
+            const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+            let S = { done: [], pick: {}, f: {}, tx: {}, bg: "#2f7cf6", xp: 0, days: 0, last: 0, mute: false };
+            const save = () => {
+                try {
+                    localStorage.setItem("rbxguide", JSON.stringify(S));
+                } catch (e) {}
+            };
+            try {
+                Object.assign(S, JSON.parse(localStorage.getItem("rbxguide")) || {});
+            } catch (e) {}
+            const today = () => {
+                const d = new Date();
+                return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5);
+            };
+
+            // Blocky, the mascot
+            const blocky = (mood = "happy", w = 76) =>
+                `<svg width="${w}" viewBox="0 0 100 110" aria-hidden="true"><g stroke="#263149" stroke-width="4" stroke-linejoin="round"><path d="M32 92v14M68 92v14" stroke-width="10" stroke-linecap="round"/><rect x="12" y="20" width="76" height="74" rx="16" fill="#ffc62e"/><rect x="34" y="6" width="32" height="14" rx="5" fill="#ffc62e"/></g><g fill="#263149">${mood == "sad" ? '<circle cx="35" cy="52" r="6"/><circle cx="65" cy="52" r="6"/><path d="M36 76q14-12 28 0" fill="none" stroke="#263149" stroke-width="5" stroke-linecap="round"/>' : mood == "wow" ? '<circle cx="35" cy="48" r="8"/><circle cx="65" cy="48" r="8"/><path d="M34 64h32q-3 22-16 22T34 64z"/>' : '<circle cx="35" cy="50" r="7"/><circle cx="65" cy="50" r="7"/><path d="M36 68q14 16 28 0" fill="none" stroke="#263149" stroke-width="5" stroke-linecap="round"/>'}</g></svg>`;
+
+            // sound + confetti
+            let ac;
+            function tone(notes) {
+                if (S.mute) return;
+                try {
+                    ac = ac || new AudioContext();
+                    ac.resume();
+                    notes.forEach((f, i) => {
+                        const o = ac.createOscillator(),
+                            g = ac.createGain(),
+                            t = ac.currentTime + i * 0.09;
+                        o.type = "triangle";
+                        o.frequency.value = f;
+                        g.gain.setValueAtTime(0.18, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                        o.connect(g).connect(ac.destination);
+                        o.start(t);
+                        o.stop(t + 0.25);
+                    });
+                } catch (e) {}
+            }
+            const fx = $("#fx"),
+                cx = fx.getContext("2d");
+            let bits = [],
+                raf;
+            function confetti(n) {
+                if (still) return;
+                fx.width = innerWidth;
+                fx.height = innerHeight;
+                for (let i = 0; i < n; i++)
+                    bits.push({
+                        x: innerWidth / 2,
+                        y: innerHeight * 0.75,
+                        vx: (Math.random() - 0.5) * 16,
+                        vy: -Math.random() * 19 - 4,
+                        c: ["#2f7cf6", "#3cc45a", "#ffc62e", "#ff5663", "#a66bff"][i % 5],
+                        s: 7 + Math.random() * 7,
+                        l: 90,
+                    });
+                if (!raf) frame();
+            }
+            function frame() {
+                cx.clearRect(0, 0, fx.width, fx.height);
+                bits = bits.filter((b) => b.l-- > 0);
+                for (const b of bits) {
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    b.vy += 0.5;
+                    b.vx *= 0.98;
+                    cx.fillStyle = b.c;
+                    cx.fillRect(b.x, b.y, b.s, b.s * (0.4 + Math.abs(Math.sin(b.l / 5))));
+                }
+                raf = bits.length ? requestAnimationFrame(frame) : 0;
+            }
+
+            // lesson content: say = teach, q = quiz (first option is correct)
+            const say = (t, h) => ({ k: "say", t, h }),
+                q = (h, a, why) => ({ k: "q", h, a, why }),
+                act = (k) => ({ k });
+            const L = [
+                [
+                    "💡",
+                    "The hook",
+                    [
+                        say(
+                            "A player decides from a picture and a few words. Start with something familiar, then add one twist.",
+                            "One breath, one hook"
+                        ),
+                        q(
+                            "Which pitch is the strongest?",
+                            [
+                                "Escape a house, but your captor is an AI you must talk round",
+                                "A huge RPG with 40 systems, lore, crafting and more",
+                                "A fun game for everyone",
+                            ],
+                            "Familiar genre plus one twist. You can picture it right away."
+                        ),
+                        act("pitch"),
+                        q(
+                            "How do you test your hook?",
+                            [
+                                "Say it to five players and see if they ask to try it",
+                                "Build the whole game first",
+                                "Ask only yourself",
+                            ],
+                            "Cheap test now saves weeks later."
+                        ),
+                    ],
+                ],
+                [
+                    "🧱",
+                    "Build small",
+                    [
+                        say(
+                            "Aim for something playable in a week or two. Plain Parts, one core loop, no fancy art yet.",
+                            "Smallest fun version"
+                        ),
+                        act("order"),
+                        q(
+                            "Where should scores, rewards and purchases be handled?",
+                            ["In server Scripts", "In LocalScripts on the player's device", "In the thumbnail"],
+                            "Never trust the client. Players can tamper with it."
+                        ),
+                        act("code"),
+                    ],
+                ],
+                [
+                    "⏱️",
+                    "First three minutes",
+                    [
+                        say(
+                            "Roblox counts early exits against you: under 60 seconds, and from 61 to 180 seconds.",
+                            "The bounce window"
+                        ),
+                        q(
+                            "A new player joins. What should happen first?",
+                            [
+                                "They do the main action within seconds",
+                                "They read a long tutorial",
+                                "They see a shop popup",
+                            ],
+                            "Play first, explain later. The timing is a rule of thumb."
+                        ),
+                        q(
+                            "True or false: phone controls can wait until after launch.",
+                            ["False", "True"],
+                            "Many players are on phones. Test with thumbs early."
+                        ),
+                        act("check"),
+                    ],
+                ],
+                [
+                    "🔁",
+                    "Come back",
+                    [
+                        say(
+                            "Roblox widened its main window from 7 days to 28. It tracks play on day 1, days 2 to 7 and days 8 to 28.",
+                            "Think in weeks"
+                        ),
+                        q(
+                            "Which gives a reason to return next week?",
+                            ["A new weekly challenge", "A louder lobby song", "A longer loading screen"],
+                            "Fresh goals on a schedule give players a date to come back."
+                        ),
+                        act("plan"),
+                        q(
+                            "How far does the main measurement window now reach?",
+                            ["28 days", "1 day", "90 days"],
+                            "28 days, up from 7."
+                        ),
+                    ],
+                ],
+                [
+                    "🤝",
+                    "Friends",
+                    [
+                        say(
+                            "Days when players deliberately return to play with friends are a signal of their own.",
+                            "Bring a buddy"
+                        ),
+                        q(
+                            "Best moment to show an invite button?",
+                            ["Right after a win", "The instant they join", "Mid-jump"],
+                            "Happy players invite. Interrupted players leave."
+                        ),
+                        q(
+                            "Which design helps co-play most?",
+                            [
+                                "Two players get different jobs",
+                                "Everyone plays in separate empty maps",
+                                "Rewards locked until you spam invites",
+                            ],
+                            "Needing each other is a reason to return together."
+                        ),
+                        q(
+                            "Should the game still work solo?",
+                            ["Yes, so solo visitors don't leave", "No, lock them out"],
+                            "Friends make it better, but solo players must have fun too."
+                        ),
+                    ],
+                ],
+                [
+                    "🖼️",
+                    "Thumbnail",
+                    [
+                        say(
+                            "Home recommendations require a custom thumbnail. One that misrepresents the game reduces your exposure.",
+                            "Win the click"
+                        ),
+                        q(
+                            "Which thumbnail should you pick?",
+                            [
+                                "A real gameplay moment with a clear action",
+                                "An exciting scene that isn't in the game",
+                                "The default Roblox one",
+                            ],
+                            "Honest and clear beats flashy and false."
+                        ),
+                        act("thumb"),
+                        q(
+                            "How do you choose between two good designs?",
+                            ["Test both and compare results", "Flip a coin", "Use both words and ten arrows"],
+                            "Let players decide."
+                        ),
+                    ],
+                ],
+                [
+                    "📈",
+                    "Launch",
+                    [
+                        say(
+                            "Complete the Maturity & Compliance questionnaire, check current publishing rules, then watch Creator Analytics.",
+                            "Read, fix, repeat"
+                        ),
+                        q(
+                            "Lots of people see your game but few press play. Fix what first?",
+                            ["Thumbnail, icon and title", "The day 28 reward", "Server code style"],
+                            "That is your play-through rate."
+                        ),
+                        q(
+                            "People press play, then leave within a minute. Look at…",
+                            [
+                                "Load time, controls and whether it matches the thumbnail",
+                                "Your Robux prices",
+                                "Your group logo",
+                            ],
+                            "That is early bounce."
+                        ),
+                        q(
+                            "You're updating. What helps you learn fastest?",
+                            ["Change one major thing at a time", "Change everything at once"],
+                            "Then you know what moved the number."
+                        ),
+                        q(
+                            "What does Roblox do when a test group of players responds well?",
+                            ["Shows your game to more similar players", "Stops showing it", "Changes your title"],
+                            "Explore, then expand."
+                        ),
+                    ],
+                ],
+            ];
+            const TITLES = L.map((l) => l[1]);
+
+            // home
+            function home() {
+                const next = L.findIndex((_, i) => !S.done.includes(i)),
+                    x = [0, 56, 80, 30, -40, -74, -30];
+                $("#path").innerHTML = L.map(
+                    (l, i) =>
+                        `<div class="node ${S.done.includes(i) ? "done" : i == next ? "next" : ""}" style="--x:${x[i]}px"><button data-i="${i}" aria-label="Lesson ${i + 1}: ${l[1]}${S.done.includes(i) ? ", completed" : ""}">${l[0]}</button><small>${l[1]}</small></div>`
+                ).join("");
+                $$("#path button").forEach((b) => (b.onclick = () => open_(+b.dataset.i)));
+                if (S.last && today() - S.last > 1) S.days = 0;
+                $("#streak").textContent = S.days;
+                $("#xp").textContent = S.xp;
+                $("#course").style.width = (S.done.length / 7) * 100 + "%";
+                $("#ctext").textContent =
+                    S.done.length == 7
+                        ? "All seven done. Go ship it!"
+                        : S.done.length + " of 7 lessons. Each one earns a badge.";
+                $("#badges").innerHTML = L.map(
+                    (l, i) => `<span class="${S.done.includes(i) ? "on" : ""}" title="${l[1]}">${l[0]}</span>`
+                ).join("");
+                $("#hero").innerHTML = blocky(S.done.length == 7 ? "wow" : "happy", 96);
+                $("#mute").textContent = S.mute ? "🔇" : "🔊";
+                $("#mute").setAttribute("aria-label", S.mute ? "Turn sound on" : "Turn sound off");
+            }
+            $("#mute").onclick = () => {
+                S.mute = !S.mute;
+                save();
+                home();
+                tone([660]);
+            };
+
+            // lesson engine
+            let cur = null;
+            function open_(i) {
+                cur = { i, queue: [...L[i][2]], total: L[i][2].length, n: 0, combo: 0, xp: 0, right: 0, tries: 0 };
+                $("#lesson").hidden = false;
+                $("#home").inert = true;
+                document.body.style.overflow = "hidden";
+                tone([520, 780]);
+                show();
+            }
+            function close_() {
+                cur = null;
+                $("#lesson").hidden = true;
+                $("#home").inert = false;
+                document.body.style.overflow = "";
+                home();
+            }
+            $("#quit").onclick = close_;
+            const go = $("#go"),
+                st = $("#stage"),
+                foot = $("#foot"),
+                msg = $("#msg");
+            function foot_(cls, html, label, fn, off) {
+                foot.className = cls;
+                msg.innerHTML = html;
+                go.textContent = label;
+                go.disabled = !!off;
+                go.onclick = fn;
+            }
+            function next() {
+                cur.queue.shift();
+                cur.n++;
+                cur.queue.length ? show() : win();
+            }
+            function gain(n) {
+                cur.xp += n;
+                S.xp += n;
+                $("#xp").textContent = S.xp;
+                save();
+            }
+            function ok(title, text) {
+                cur.combo++;
+                cur.right++;
+                const bonus = cur.combo >= 3 ? 5 : 0;
+                gain(10 + bonus);
+                $("#combo").textContent = cur.combo > 1 ? "🔥 " + cur.combo : "";
+                tone(bonus ? [523, 659, 784, 1047] : [659, 988]);
+                confetti(bonus ? 70 : 28);
+                st.classList.add("pop");
+                foot_("good", `<b>${title} +${10 + bonus} XP</b>${text}`, "Continue", next);
+                go.focus();
+            }
+            function show() {
+                const s = cur.queue[0];
+                st.className = "";
+                st.offsetWidth;
+                st.className = "in";
+                $("#scroll").scrollTop = 0;
+                $("#bar").style.width = Math.max(4, (cur.n / (cur.n + cur.queue.length)) * 100) + "%";
+                if (s.k == "say") {
+                    st.innerHTML = `<h2>${s.h}</h2><div class="say">${blocky()}<div class="bubble">${s.t}</div></div>`;
+                    foot_("", "", "Got it", next);
+                } else if (s.k == "q") {
+                    const o = s.a.map((t, i) => [t, i]).sort(() => Math.random() - 0.5);
+                    let sel = null;
+                    st.innerHTML =
+                        `<h2>${s.h}</h2>` +
+                        o
+                            .map(
+                                (a, n) =>
+                                    `<button class="choice" data-a="${a[1]}" aria-pressed="false">${n + 1}. ${a[0]}</button>`
+                            )
+                            .join("");
+                    $$("#stage .choice").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                sel = +b.dataset.a;
+                                $$("#stage .choice").forEach((c) => c.setAttribute("aria-pressed", c == b));
+                                tone([440]);
+                                go.disabled = false;
+                            })
+                    );
+                    foot_(
+                        "",
+                        "",
+                        "Check",
+                        () => {
+                            cur.tries++;
+                            $$("#stage .choice").forEach(
+                                (c) => (c.disabled = +c.dataset.a !== 0 && +c.dataset.a !== sel)
+                            );
+                            $$("#stage .choice").forEach((c) => (c.onclick = null));
+                            if (sel === 0)
+                                ok(["Nice!", "Brilliant!", "Nailed it!", "On fire!"][Math.min(cur.combo, 3)], s.why);
+                            else {
+                                cur.combo = 0;
+                                $("#combo").textContent = "";
+                                tone([220, 160]);
+                                st.className = "shake";
+                                cur.queue.push(s);
+                                foot_(
+                                    "bad",
+                                    `<b>Not quite</b>Answer: ${s.a[0]}. ${s.why} You'll see this one again.`,
+                                    "Got it",
+                                    next
+                                );
+                                go.focus();
+                            }
+                        },
+                        true
+                    );
+                } else ACT[s.k]();
+            }
+            const field = (id, label, ph) =>
+                `<label for="${id}">${label}</label><input type="text" id="${id}" placeholder="${ph}">`;
+            function bind(fn) {
+                $$("#stage input[type=text]").forEach((i) => {
+                    if (i.id in S.tx) i.value = S.tx[i.id];
+                    i.oninput = () => {
+                        S.tx[i.id] = i.value;
+                        save();
+                        fn();
+                    };
+                });
+                fn();
+            }
+            const ACT = {
+                pitch() {
+                    const G = {
+                        verb: [
+                            "The player wants to",
+                            ["escape", "prove they know a friend", "build a look", "survive", "collect"],
+                        ],
+                        twist: [
+                            "The twist",
+                            [
+                                "an AI you must talk round",
+                                "your friend is the answer key",
+                                "the map changes every round",
+                                "one player is secretly against you",
+                            ],
+                        ],
+                        why: [
+                            "Better with friends because",
+                            [
+                                "you compare results",
+                                "you need two roles",
+                                "you can show off",
+                                "you can betray each other",
+                            ],
+                        ],
+                    };
+                    st.innerHTML =
+                        `<h2>Mix your own hook</h2>` +
+                        Object.entries(G)
+                            .map(
+                                ([k, [h, v]]) =>
+                                    `<h3>${h}</h3><div class="chips" data-k="${k}">${v.map((t) => `<button class="choice">${t}</button>`).join("")}</div>`
+                            )
+                            .join("") +
+                        `<button class="choice" id="dice">🎲 Surprise me</button><div class="big" id="out" aria-live="polite"></div>`;
+                    const paint = () => {
+                        let full = true;
+                        for (const k in G) {
+                            const v = G[k][1].includes(S.pick[k]);
+                            full = full && v;
+                            $$(`[data-k=${k}] button`).forEach((b) =>
+                                b.setAttribute("aria-pressed", b.textContent === S.pick[k])
+                            );
+                        }
+                        $("#out").textContent = full
+                            ? `Your pitch: ${S.pick.verb}. The twist: ${S.pick.twist}. Bring friends, because ${S.pick.why}.`
+                            : "Pick one from each row.";
+                        go.disabled = !full;
+                    };
+                    foot_("", "", "Lock it in", () => ok("Great hook!", "Now say it out loud to someone."), true);
+                    $$("[data-k] button").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                S.pick[b.parentNode.dataset.k] = b.textContent;
+                                save();
+                                tone([600]);
+                                paint();
+                            })
+                    );
+                    $("#dice").onclick = () => {
+                        for (const k in G) S.pick[k] = G[k][1][(Math.random() * G[k][1].length) | 0];
+                        save();
+                        tone([500, 650, 800]);
+                        paint();
+                    };
+                    paint();
+                },
+                order() {
+                    const O = [
+                        "Block out one map with plain Parts",
+                        "Code the core loop",
+                        "Playtest on a phone-sized screen",
+                        "Add art and polish",
+                    ];
+                    let n = 0;
+                    st.innerHTML =
+                        `<h2>Tap the steps in the best order</h2>` +
+                        [2, 0, 3, 1].map((i) => `<button class="choice" data-o="${i}">${O[i]}</button>`).join("");
+                    foot_("", "Start with the first step.", "Continue", next, true);
+                    $$("[data-o]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                if (+b.dataset.o === n) {
+                                    b.textContent = `✅ ${++n}. ${O[n - 1]}`;
+                                    b.onclick = null;
+                                    b.setAttribute("aria-pressed", true);
+                                    tone([440 + n * 110]);
+                                    if (n == 4) ok("Perfect build order!", "Fun first, polish last.");
+                                } else {
+                                    tone([200]);
+                                    b.classList.remove("shake");
+                                    b.offsetWidth;
+                                    b.classList.add("shake");
+                                    msg.textContent = "Not that one yet. What has to exist first?";
+                                }
+                            })
+                    );
+                },
+                code() {
+                    st.innerHTML = `<h2>Loot: a daily streak script</h2><p>Put it in a Script in ServerScriptService. To test, publish the place and turn on Studio Access to API Services. Days roll over at midnight UTC.</p><button class="choice" id="copy">📋 Copy script</button><pre></pre>`;
+                    $("#stage pre").textContent = $("#code").content.textContent;
+                    $("#copy").onclick = async (e) => {
+                        const b = e.currentTarget;
+                        try {
+                            await navigator.clipboard.writeText($("#stage pre").textContent);
+                            b.textContent = "✅ Copied";
+                            tone([700, 900]);
+                        } catch (x) {
+                            getSelection().selectAllChildren($("#stage pre"));
+                            b.textContent = "Selected. Now copy it.";
+                        }
+                    };
+                    foot_("", "", "Continue", next);
+                },
+                check() {
+                    const C = [
+                        "Main action within 10 seconds",
+                        "No wall of text before play",
+                        "First success within 30 seconds",
+                        "Works with thumbs on a phone",
+                        "A bigger goal is visible in minute one",
+                        "Something new in minutes one to three",
+                    ];
+                    st.innerHTML =
+                        `<h2>Power up your first three minutes</h2><p>Tap what your game (or plan) already does. These are rules of thumb.</p><div class="meter"><i id="pw"></i></div>` +
+                        C.map((t, i) => `<button class="choice" data-f="f${i + 1}">${t}</button>`).join("");
+                    const paint = () => {
+                        const n = C.filter((_, i) => S.f["f" + (i + 1)]).length;
+                        $("#pw").style.width = (n / 6) * 100 + "%";
+                        $$("[data-f]").forEach((b) => b.setAttribute("aria-pressed", !!S.f[b.dataset.f]));
+                        msg.textContent = n + " of 6 powered up";
+                    };
+                    foot_("", "", "Save my checklist", () => ok("Checklist saved!", "Fix the unticked ones next."));
+                    $$("[data-f]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                S.f[b.dataset.f] = !S.f[b.dataset.f];
+                                save();
+                                tone([S.f[b.dataset.f] ? 800 : 350]);
+                                paint();
+                            })
+                    );
+                    paint();
+                },
+                plan() {
+                    st.innerHTML =
+                        `<h2>Plan your comebacks</h2>` +
+                        field("d1", "Why return tomorrow?", "A streak reward") +
+                        field("d7", "Why return this week?", "A new challenge") +
+                        field("d28", "Why still play next month?", "A collection or season");
+                    foot_(
+                        "",
+                        "Fill all three.",
+                        "Save my plan",
+                        () => ok("Return plan ready!", "Build the day 1 reason first."),
+                        true
+                    );
+                    bind(() => (go.disabled = $$("#stage input").some((i) => !i.value.trim())));
+                },
+                thumb() {
+                    st.innerHTML =
+                        `<h2>Design your thumbnail</h2>` +
+                        field("tt", "Words on it (four or fewer works best)", "CAN YOU ESCAPE?") +
+                        `<div class="chips">${[
+                            ["Blue", "#2f7cf6"],
+                            ["Purple", "#7b3fd1"],
+                            ["Red", "#e8434f"],
+                            ["Green", "#279a41"],
+                        ]
+                            .map((c) => `<button class="choice" data-bg="${c[1]}">${c[0]}</button>`)
+                            .join(
+                                ""
+                            )}</div><div id="thumb"><p></p></div><p>This is a sketch. In the real one, use an actual moment from your game.</p>`;
+                    $("#thumb").insertAdjacentHTML(
+                        "beforeend",
+                        blocky("wow", 100).replace("<svg", '<svg style="left:14%"') +
+                            blocky("happy", 100).replace("<svg", '<svg style="right:14%"')
+                    );
+                    const paint = () => {
+                        $("#thumb p").textContent = $("#tt").value || "CAN YOU ESCAPE?";
+                        $("#thumb").style.setProperty("--bg", S.bg);
+                        $$("[data-bg]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.bg === S.bg));
+                    };
+                    $$("[data-bg]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                S.bg = b.dataset.bg;
+                                save();
+                                tone([600]);
+                                paint();
+                            })
+                    );
+                    bind(paint);
+                    foot_("", "", "Looks great", () =>
+                        ok("Eye-catching!", "Shrink it and check you can still read it.")
+                    );
+                },
+            };
+            function win() {
+                const i = cur.i,
+                    first = !S.done.includes(i),
+                    t = today();
+                if (first) S.done.push(i);
+                if (S.last !== t) {
+                    S.days = t - S.last === 1 ? S.days + 1 : 1;
+                    S.last = t;
+                }
+                gain(20);
+                const quiz = L[i][2].filter((s) => s.k == "q").length,
+                    score = cur.tries ? Math.round((quiz / cur.tries) * 100) : 100;
+                $("#bar").style.width = "100%";
+                $("#combo").textContent = "";
+                st.innerHTML = `<div class="win">${blocky("wow", 150)}<h2>${S.done.length == 7 ? "Course complete!" : "Lesson complete!"}</h2><p>${first ? "Badge unlocked: " + L[i][0] + " " + L[i][1] : "Practice makes it stick."}</p><div class="stats"><div>XP earned<b id="cnt">0</b></div><div>Accuracy<b>${score}%</b></div><div>Day streak<b>🔥 ${S.days}</b></div></div></div>`;
+                tone([523, 659, 784, 1047, 784, 1047]);
+                confetti(160);
+                let n = 0;
+                const total = cur.xp,
+                    c = $("#cnt"),
+                    tick = setInterval(
+                        () => {
+                            n = Math.min(total, n + 3);
+                            c.textContent = n;
+                            if (n >= total) clearInterval(tick);
+                        },
+                        still ? 0 : 25
+                    );
+                foot_("", "", S.done.length == 7 ? "Back to the path" : "Keep going", close_);
+                home();
+                go.focus();
+            }
+            addEventListener("keydown", (e) => {
+                if (!cur || e.target.matches("input")) return;
+                if (e.key == "Escape") close_();
+                const b = $$("#stage .choice[data-a]")[e.key - 1];
+                if (b && !b.disabled) b.click();
+            });
+            function boot(d) {
+                Object.assign(S, d?.S || {});
+                home();
+                if (d?.cur) {
+                    open_(d.cur.i);
+                    cur = d.cur;
+                    show_();
+                }
+            }
+        </script>
+    </body>
+</html>
