@@ -20,16 +20,6 @@ Progress, XP, streak information, sound preferences, and completed lessons are s
 
 Because the app is a standalone HTML file, you can open `index.html` directly in a browser. For the most reliable behavior - especially clipboard access - serve it over HTTP.
 
-### Python
-
-```bash
-git clone https://github.com/A-World-Of-Blocks/lessons.git
-cd lessons
-python3 -m http.server 8080
-```
-
-Open `http://localhost:8080`.
-
 ### Node.js
 
 If Node.js is installed:
@@ -39,48 +29,6 @@ npx serve .
 ```
 
 Open the URL printed by `serve`. For example, this may be `http://localhost:3000`.
-
-## Self-host
-
-### Any static web host
-
-Upload `index.html` to the root of any static host, such as GitHub Pages, Netlify, Cloudflare Pages, Apache, or Nginx. No build command or environment variables are required.
-
-For a subdirectory deployment, place `index.html` in that directory. The app uses no absolute application paths.
-
-### Nginx
-
-Copy the project onto the server, then point an Nginx server block at it:
-
-```nginx
-server {
-    listen 80;
-    server_name lessons.example.com;
-
-    root /var/www/lessons;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}
-```
-
-For production, enable HTTPS and serve the site over port 443. Hosting over HTTPS also provides full browser feature support, including clipboard access where permitted.
-
-### Docker
-
-The repository has no Docker configuration, but the app can be served with a temporary Nginx container:
-
-```bash
-docker run --name awob-lessons \
-  --publish 8080:80 \
-  --volume "$PWD:/usr/share/nginx/html:ro" \
-  --restart unless-stopped \
-  nginx:alpine
-```
-
-Open `http://localhost:8080`. For a persistent deployment, replace the bind mount with an image containing the project files.
 
 ## Features
 
@@ -110,4 +58,4 @@ After editing, refresh the browser to load the changes. No build step is needed.
 
 ## License
 
-See [LICENSE.md](LICENSE.md). The Zymono license for this project does not permit copying or reusing the files or code without direct permission from the copyright holders.
+Copyright © A World of Blocks & Zymono. All Rights Reserved.
