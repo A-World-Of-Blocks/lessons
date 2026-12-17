@@ -1320,6 +1320,10 @@
                     show_();
                 }
             }
+
+const show_=()=>cur.queue.length?show():close_();
+window.claude?.hot?.snapshot(()=>({S,cur}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
         </script>
+        
     </body>
 </html>
